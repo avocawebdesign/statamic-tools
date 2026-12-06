@@ -2,6 +2,13 @@
 
 Avoca Tools uses semantic versioning. While the version starts with 0, a release that breaks something sites rely on, or needs them to do something when they update, moves the middle number (0.1 to 0.2). Anything else moves the last number (0.1.0 to 0.1.1).
 
+## v0.2.12 (7 December 2026)
+
+### Reference pages
+
+- **`/site/images`: what size photos to upload, for clients.** Full width, content width and half width are each shown at their real size on the site's own grid, with the size to upload, the largest worth uploading and the largest file printed on the photo, and when to choose landscape. A switch on each photo shows one that's too small. It's linked beside Content and Style, and like them needs a logged-in user on production. A site whose grid is wider or narrower than the kit's changes the sizes in `site.image_sizes` in the config.
+- **To do on update:** nothing.
+
 ## v0.2.11 (26 November 2026)
 
 ### Security

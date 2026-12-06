@@ -2,7 +2,7 @@
 
 return [
     'site' => [
-        // Reserved URL namespace: /site, /site/style, /site/content
+        // Reserved URL namespace: /site, /site/style, /site/content, /site/images
         'prefix' => 'site',
 
         // On production the /site pages are only visible to a logged-in Statamic user.
@@ -51,6 +51,14 @@ return [
         'help' => [
             'page_builder' => ['label' => 'How the page builder works', 'url' => 'https://avoca.design/kb/the-page-builder-in-statamic'],
             'text_editor' => ['label' => 'How the text editor works', 'url' => 'https://avoca.design/kb/bard-editor-statamic'],
+        ],
+
+        // What /site/images tells clients to upload, in pixels, and the largest file. Change them for a site whose grid is
+        // wider or narrower than the kit's. The widths shown on the page are measured from the site itself.
+        'image_sizes' => [
+            'full' => ['width' => 2400, 'height' => 1350, 'max_width' => 3000, 'max_file' => '4 MB'],
+            'content' => ['width' => 2000, 'height' => 1333, 'max_width' => 2400, 'max_file' => '3 MB'],
+            'half' => ['width' => 1400, 'height' => 933, 'max_width' => 2000, 'max_file' => '2 MB'],
         ],
 
         // Guidance files: <docs_path>/blocks/<handle>.md and <docs_path>/sets/<handle>.md

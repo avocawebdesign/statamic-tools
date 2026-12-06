@@ -1,0 +1,109 @@
+<style>
+    .sk-shot { position: relative; margin: 0; width: 100%; overflow: hidden; background: var(--sk-line-strong) }
+    .sk-shot picture { display: block; position: absolute; inset: 0 } .sk-shot img { width: 100%; height: 100%; max-width: none; object-fit: cover }
+    /* The box keeps its own colours, as it sits on a photo whatever the page's are. */
+    .sk-shot figcaption { position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: max-content; max-width: calc(100% - 1.5rem); display: flex; flex-direction: column; gap: .3rem; padding: 1.25rem 1.75rem; border-radius: .5rem; background: rgba(15,23,42,.88); color: #fff; text-align: center; font: .9375rem/1.4 var(--sk-font) }
+    .sk-shot strong { font-size: 1rem; color: #fff } .sk-shot .sk-shot-size { font-size: clamp(1.375rem, 3vw, 2rem); line-height: 1.15; font-weight: 700; white-space: nowrap }
+    .sk-shot .sk-shot-shown { font-size: .8125rem; color: #cbd5e1 } .sk-shot-shown:empty { display: none }
+    .sk-shot [hidden] { display: none } .sk-shot-photo { position: absolute; inset: 0 } .sk-shot-words:not([hidden]) { display: flex; flex-direction: column; gap: .3rem }
+    .sk-shot-switch { display: flex; align-self: center; margin-top: .4rem; padding: .2rem; border-radius: 999px; background: rgba(255,255,255,.16) }
+    .sk-shot-switch button { padding: .4rem .85rem; border-radius: 999px; color: #fff; font: 600 .8125rem/1.2 var(--sk-font); white-space: nowrap } .sk-shot-switch button[aria-pressed="true"] { background: #fff; color: #0f172a }
+    @media (max-width: 479px) { .sk-shot figcaption { padding: .75rem 1rem; font-size: .8125rem } .sk-shot .sk-shot-shown { font-size: .75rem } }
+    .sk-halves { display: grid; gap: var(--col-gap, 2rem); align-items: center } .sk-halves + .sk-halves { margin-top: 3rem } @media (min-width: 768px) { .sk-halves { grid-template-columns: 1fr 1fr } }
+    .sk-images-text { font: 1rem/1.6 var(--sk-font); color: var(--sk-ink) } .sk-images-text h3 { font: 600 1.125rem/1.3 var(--sk-font); color: var(--sk-strong); margin: 0 0 .5rem } .sk-images-text p + p { margin-top: .75rem }
+    .sk-images-text ul { list-style: disc; padding-left: 1.25rem } .sk-images-text li + li { margin-top: .4rem }
+    .sk-size-wrap { overflow-x: auto } .sk-size-table { min-width: 40rem; font: .9375rem/1.5 var(--sk-font); color: var(--sk-ink) } .sk-size-table th { padding: .5rem .75rem; text-align: left; font-weight: 600; color: var(--sk-strong); vertical-align: baseline }
+    .sk-ruler { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: hidden; visibility: hidden }
+</style>
+
+{{# Summary #}}
+<section class="sk-section fluid-grid" data-sk="image-sizes"><div class="sk-inner span-content">
+    <h2 class="sk-title">What size should my photo be?</h2>
+    <p class="sk-lead">Upload one good-sized photo and the website makes the smaller versions for phones and tablets. It can't add detail to a photo that's too small: choose Too small on any photo below to see how one looks.</p>
+    <div class="sk-size-wrap" tabindex="0" role="region" aria-label="Image sizes">
+        <table class="sk-table sk-size-table">
+            <thead><tr><th scope="col">Where it goes</th><th scope="col">Best size</th><th scope="col">Largest</th><th scope="col">Largest file</th><th scope="col">Shape</th></tr></thead>
+            <tbody>
+                <tr><th scope="row">Full width</th><td>{{ sizes_full:width }} × {{ sizes_full:height }} px</td><td>{{ sizes_full:max_width }} px wide</td><td>{{ sizes_full:max_file }}</td><td>Always landscape</td></tr>
+                <tr><th scope="row">Content width</th><td>{{ sizes_content:width }} × {{ sizes_content:height }} px</td><td>{{ sizes_content:max_width }} px wide</td><td>{{ sizes_content:max_file }}</td><td>Landscape</td></tr>
+                <tr><th scope="row">Half width</th><td>{{ sizes_half:width }} px wide</td><td>{{ sizes_half:max_width }} px wide</td><td>{{ sizes_half:max_file }}</td><td>Landscape, square or portrait</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div></section>
+
+{{# Full width #}}
+<section class="sk-section" data-sk="image-full">
+    <div class="fluid-grid"><div class="sk-inner span-content">
+        <h2 class="sk-title">Full width</h2>
+        <p class="sk-lead">Runs from one edge of the screen to the other, such as a photo behind a page's heading. Always choose landscape: only a strip of a portrait photo would show. Keep the subject near the middle, as the edges are cropped on some screens.</p>
+    </div></div>
+    {{ partial:statamic-tools::site._image_size name="Full width" :size="sizes_full" measure="full" :small="300" ratio="16/9" sizes="100vw" }}
+</section>
+
+{{# Content width #}}
+<section class="sk-section fluid-grid" data-sk="image-content"><div class="sk-inner span-content">
+    <h2 class="sk-title">Content width</h2>
+    <p class="sk-lead">As wide as the page's content. Choose landscape: a portrait photo this wide would be taller than the screen.</p>
+    {{ partial:statamic-tools::site._image_size name="Content width" :size="sizes_content" measure="content" :small="300" ratio="3/2" sizes="(min-width: 1280px) 1280px, 95vw" }}
+</div></section>
+
+{{# Half width #}}
+<section class="sk-section fluid-grid" data-sk="image-half"><div class="sk-inner span-content">
+    <h2 class="sk-title">Half width</h2>
+    <p class="sk-lead">Half the content's width, such as a photo beside text or one of a pair. On a phone it fills the width of the screen.</p>
+    <div class="sk-halves">
+        {{ partial:statamic-tools::site._image_size name="Half width, landscape" :size="sizes_half" measure="half" :small="150" ratio="3/2" sizes="(min-width: 768px) 50vw, 95vw" }}
+        <div class="sk-images-text">
+            <h3>Landscape beside short text</h3>
+            <p>With a heading and a paragraph or two, a landscape photo stays about the same height as the words.</p>
+        </div>
+    </div>
+    <div class="sk-halves">
+        <div class="sk-images-text">
+            <h3>Portrait or square beside long text</h3>
+            <p>When the text runs to several paragraphs, or has a list or buttons below it, a taller photo fills the space beside it. A landscape photo would leave a gap above and below.</p>
+            <p>Portrait also suits a photo of one person, or anything tall.</p>
+            <p>For two photos side by side, use the same shape for both so they line up.</p>
+        </div>
+        {{ partial:statamic-tools::site._image_size name="Half width, portrait" :size="sizes_portrait" measure="half" :small="150" ratio="2/3" sizes="(min-width: 768px) 50vw, 95vw" }}
+    </div>
+</div></section>
+
+{{# Tips #}}
+<section class="sk-section fluid-grid" data-sk="image-tips"><div class="sk-inner span-content">
+    <h2 class="sk-title">Before you upload</h2>
+    <div class="sk-images-text">
+        <ul>
+            <li>Use JPG for photos, and SVG or PNG for logos.</li>
+            <li>Start with a photo close to the shape you want. Cropping a landscape photo to portrait throws most of it away.</li>
+            <li>Set the photo's focal point, so cropping keeps the part that matters.</li>
+            <li>Don't enlarge a small photo to reach these sizes. It will look blurry.</li>
+            <li>If a photo's file is too big, save it again as a JPG at about 80% quality.</li>
+        </ul>
+    </div>
+</div></section>
+
+{{# An unseen copy of the site's grid on a very wide page, so the content width is the site's own largest whatever screen this is. #}}
+<div class="sk-ruler" aria-hidden="true"><div class="fluid-grid" style="width: 4000px"><div class="span-content" data-sk-ruler></div></div></div>
+<script>
+    (() => {
+        const ruler = document.querySelector('[data-sk-ruler]');
+        const largest = { content: ruler };
+        const show = () => document.querySelectorAll('[data-sk-measure]').forEach(el => {
+            const px = n => Math.round(n) + ' px', here = px(el.closest('.sk-shot').clientWidth), most = largest[el.dataset.skMeasure];
+            el.textContent = most && px(most.getBoundingClientRect().width) !== here
+                ? `Shown here at ${here}, and up to ${px(most.getBoundingClientRect().width)} on a bigger screen`
+                : `Shown here at ${here} wide`;
+        });
+        // Each photo's switch swaps the photo and the words over it.
+        const stretch = () => document.querySelectorAll('[data-sk-stretched]').forEach(el => el.textContent = `Stretched to ${el.closest('.sk-shot').clientWidth} px wide`);
+        document.querySelectorAll('[data-sk-show]').forEach(button => button.addEventListener('click', () => {
+            const shot = button.closest('.sk-shot');
+            shot.querySelectorAll('[data-sk-photo]').forEach(el => el.hidden = el.dataset.skPhoto !== button.dataset.skShow);
+            shot.querySelectorAll('[data-sk-show]').forEach(el => el.setAttribute('aria-pressed', String(el === button)));
+        }));
+        stretch(); window.addEventListener('resize', stretch);
+        show(); window.addEventListener('load', show); window.addEventListener('resize', show);
+    })();
+</script>

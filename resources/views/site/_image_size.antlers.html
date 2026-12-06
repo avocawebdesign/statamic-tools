@@ -1,0 +1,35 @@
+{{#
+    @name Image size
+    @desc One sample image with the size to upload printed over it, and a switch to a photo that's too small.
+    @param* name What the width is called
+    @param* size The upload size, from site.image_sizes
+    @param* measure Which measured width the box shows: full, content or half
+    @param* ratio The sample's shape, as 16/9
+    @param* small How wide the too-small sample is, in pixels
+    @param* sizes The sizes attribute
+#}}
+<figure class="sk-shot" style="aspect-ratio: {{ ratio }}">
+    {{ if sample_image }}
+        <div class="sk-shot-photo" data-sk-photo="good">{{ picture :image="sample_image" :aspect_ratio="ratio" :sizes="sizes" }}</div>
+        <div class="sk-shot-photo" data-sk-photo="small" hidden>{{ picture :image="sample_image" :aspect_ratio="ratio" :widths="[small]" :sizes="sizes" quality="60" }}</div>
+    {{ /if }}
+    <figcaption>
+        <strong>{{ name }}</strong>
+        <div class="sk-shot-words" data-sk-photo="good">
+            <span class="sk-shot-size">{{ size:width }} × {{ size:height }} px</span>
+            <span>Up to {{ size:max_width }} px wide and {{ size:max_file }}</span>
+            <span class="sk-shot-shown" data-sk-measure="{{ measure }}"></span>
+        </div>
+        {{ if sample_image }}
+            <div class="sk-shot-words" data-sk-photo="small" hidden>
+                <span class="sk-shot-size">{{ small }} px wide</span>
+                <span>Too small, so it looks blurry</span>
+                <span class="sk-shot-shown" data-sk-stretched></span>
+            </div>
+            <div class="sk-shot-switch" role="group" aria-label="{{ name }}: compare photo sizes">
+                <button type="button" data-sk-show="good" aria-pressed="true">Good size</button>
+                <button type="button" data-sk-show="small" aria-pressed="false">Too small</button>
+            </div>
+        {{ /if }}
+    </figcaption>
+</figure>
