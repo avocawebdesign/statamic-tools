@@ -7,7 +7,7 @@ use Statamic\Facades\Site;
 /**
  * Where the site still shows the agency's logo instead of the client's. The starter kit points the form emails and the
  * site header at public/agencies/<AGENCY> until the client's logo arrives, and a site must not reach client sign-off
- * like that. The control panel keeps the agency's logo on purpose, so it is never mentioned. Nothing here changes a
+ * like that. The control panel keeps Statamic's own logo, so it is never mentioned. Nothing here changes a
  * file: it says what a developer has to swap.
  */
 final class AgencyLogo

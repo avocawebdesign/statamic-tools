@@ -6,11 +6,11 @@
         <div class="sk-tile">{{ partial:components/logo width="160" }}<span class="sk-note">Site logo (components/logo) on light</span></div>
         <div class="sk-tile sk-tile-dark">{{ partial:components/logo width="160" }}<span class="sk-note">Site logo on dark</span></div>
         <div class="sk-tile">
-            {{ if brand:cp_nav_logo }}<img src="{{ brand:cp_nav_logo }}" alt="">{{ else }}<strong>{{ brand:cp_logo_text }}</strong>{{ /if }}
+            {{ if brand:cp_nav_logo }}<img src="{{ brand:cp_nav_logo }}" alt="">{{ else }}<strong>{{ brand:cp_logo_text ?? 'Statamic' }}</strong>{{ /if }}
             <span class="sk-note">Control panel nav logo{{ if !brand:cp_nav_logo }} (none set: shows the text){{ /if }}</span>
         </div>
         <div class="sk-tile">
-            {{ if brand:cp_login_logo }}<img src="{{ brand:cp_login_logo }}" alt="">{{ else }}<strong>{{ brand:cp_logo_text }}</strong>{{ /if }}
+            {{ if brand:cp_login_logo }}<img src="{{ brand:cp_login_logo }}" alt="">{{ else }}<strong>{{ brand:cp_logo_text ?? 'Statamic' }}</strong>{{ /if }}
             <span class="sk-note">Control panel login logo{{ if !brand:cp_login_logo }} (none set){{ /if }}</span>
         </div>
         {{ if brand:cp_dark_logo }}<div class="sk-tile sk-tile-dark"><img src="{{ brand:cp_dark_logo }}" alt=""><span class="sk-note">Control panel dark-mode logo</span></div>{{ /if }}
