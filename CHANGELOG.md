@@ -2,6 +2,15 @@
 
 Avoca Tools uses semantic versioning. While the version starts with 0, a release that breaks something sites rely on, or needs them to do something when they update, moves the middle number (0.1 to 0.2). Anything else moves the last number (0.1.0 to 0.1.1).
 
+## v0.2.13 (18 December 2026)
+
+### Reference pages
+
+- **`/site/images`: a site can choose the photo.** Set `SITE_SAMPLE_IMAGE` in `.env` to a photo's path in the `images` container. Without one, or when it isn't found, the page picks the largest landscape photo as before, but now tries PNGs, then screenshots and logos, only after everything else.
+- **Clearer advice on the same page.** The full width tips are a list, and Before you upload says how to name files.
+- **The control panel keeps Statamic's own logo.** The recipe, the agency logo check and `/site/style` said it kept the agency's. `/site/style` now names Statamic when no logo or logo text is set.
+- **To do on update:** nothing. To choose the photo, add `SITE_SAMPLE_IMAGE` to `.env` on each machine, the server included.
+
 ## v0.2.12 (7 December 2026)
 
 ### Reference pages

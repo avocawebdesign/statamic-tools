@@ -83,6 +83,10 @@ return [
         'margins_field' => 'block_margins', // its options render between two neighbouring blocks so the gap is visible
     ],
 
+    // The photo /site/images shows its sizes on, set with SITE_SAMPLE_IMAGE in .env. It is read here because env() returns
+    // nothing elsewhere once the config is cached, and outside 'site' so a site's own copy of this file needn't list it.
+    'sample_image' => env('SITE_SAMPLE_IMAGE'),
+
     // Avoca's library of ready-made blocks, sets and presets. The addon's own library/ folder is always searched
     // first; add more folders here. Items are {category}/{handle}/item.yaml, described in library/README.md.
     'library' => [

@@ -11,7 +11,7 @@
     @media (max-width: 479px) { .sk-shot figcaption { padding: .75rem 1rem; font-size: .8125rem } .sk-shot .sk-shot-shown { font-size: .75rem } }
     .sk-halves { display: grid; gap: var(--col-gap, 2rem); align-items: center } .sk-halves + .sk-halves { margin-top: 3rem } @media (min-width: 768px) { .sk-halves { grid-template-columns: 1fr 1fr } }
     .sk-images-text { font: 1rem/1.6 var(--sk-font); color: var(--sk-ink) } .sk-images-text h3 { font: 600 1.125rem/1.3 var(--sk-font); color: var(--sk-strong); margin: 0 0 .5rem } .sk-images-text p + p { margin-top: .75rem }
-    .sk-images-text ul { list-style: disc; padding-left: 1.25rem } .sk-images-text li + li { margin-top: .4rem }
+    .sk-images-text ul { list-style: disc; padding-left: 1.25rem } .sk-images-text li + li { margin-top: .4rem } .sk-images-tips { margin-bottom: 1.5rem }
     .sk-size-wrap { overflow-x: auto } .sk-size-table { min-width: 40rem; font: .9375rem/1.5 var(--sk-font); color: var(--sk-ink) } .sk-size-table th { padding: .5rem .75rem; text-align: left; font-weight: 600; color: var(--sk-strong); vertical-align: baseline }
     .sk-ruler { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: hidden; visibility: hidden }
 </style>
@@ -36,7 +36,13 @@
 <section class="sk-section" data-sk="image-full">
     <div class="fluid-grid"><div class="sk-inner span-content">
         <h2 class="sk-title">Full width</h2>
-        <p class="sk-lead">Runs from one edge of the screen to the other, such as a photo behind a page's heading. Always choose landscape: only a strip of a portrait photo would show. Keep the subject near the middle, as the edges are cropped on some screens.</p>
+        <p class="sk-lead">Runs from one edge of the screen to the other, such as a photo behind a page's heading.</p>
+        <div class="sk-images-text sk-images-tips">
+            <ul>
+                <li>Always choose landscape: only a strip of a portrait photo would show.</li>
+                <li>Keep the subject near the middle, as the edges are cropped on some screens.</li>
+            </ul>
+        </div>
     </div></div>
     {{ partial:statamic-tools::site._image_size name="Full width" :size="sizes_full" measure="full" :small="300" ratio="16/9" sizes="100vw" }}
 </section>
@@ -76,6 +82,7 @@
     <div class="sk-images-text">
         <ul>
             <li>Use JPG for photos, and SVG or PNG for logos.</li>
+            <li>Name files so you'll still know what they are in five years: <strong>nelson-bus-by-beach.jpg</strong>, not IMG_1234.jpg.</li>
             <li>Start with a photo close to the shape you want. Cropping a landscape photo to portrait throws most of it away.</li>
             <li>Set the photo's focal point, so cropping keeps the part that matters.</li>
             <li>Don't enlarge a small photo to reach these sizes. It will look blurry.</li>
