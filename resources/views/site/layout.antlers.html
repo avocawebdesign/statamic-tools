@@ -284,6 +284,21 @@
             paint();
         });
     })();
+    // A block that lists its page's entries, or that is invisible like an anchor, has nothing to show here. Say so, rather than leave a gap that looks broken. Judged once, when the preview first comes into view.
+    (() => {
+        const media = 'img, picture, svg, video, iframe, canvas, hr, input, button';
+        const io = new IntersectionObserver(entries => entries.filter(e => e.isIntersecting).forEach(({ target: stage }) => {
+            io.unobserve(stage);
+            const blocks = [...stage.children].filter(el => ! el.matches('[data-sk-edge], script, style, template'));
+            if (blocks.some(el => el.offsetHeight > 0 || el.textContent.trim() || el.matches(media) || el.querySelector(media))) return;
+            const note = document.createElement('p');
+            note.className = 'sk-lead';
+            note.dataset.skEmpty = '';
+            note.textContent = "This block shows nothing on its own. The guidance above says what it does on a page.";
+            stage.closest('[data-sk-kind]').querySelector('.sk-preview-h')?.after(note);
+        }));
+        document.querySelectorAll('[data-sk-kind="block"] .sk-stage').forEach(stage => io.observe(stage));
+    })();
     // Developer details open in a modal from the button beside each name.
     document.querySelectorAll('[data-sk-dev-open]').forEach(btn => btn.addEventListener('click', () => {
         const dialog = document.getElementById(btn.dataset.skDevOpen);

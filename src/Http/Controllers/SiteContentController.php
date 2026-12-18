@@ -6,6 +6,7 @@ use Avocadesign\StatamicTools\Site\BardBuilder;
 use Avocadesign\StatamicTools\Site\Blocks;
 use Avocadesign\StatamicTools\Site\CssTokens;
 use Avocadesign\StatamicTools\Site\Docs;
+use Avocadesign\StatamicTools\Site\Samples;
 use Avocadesign\StatamicTools\Site\Settings;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -96,7 +97,10 @@ class SiteContentController extends SiteController
             }
         }
 
-        return $values;
+        // Choosing Icon as a block's kind of card needs icons in its image fields.
+        $icons = collect($built['settings'])->contains(fn (array $setting) => ($values[$setting['handle']] ?? null) === 'icon');
+
+        return $icons ? Samples::withIcons($fields, $values) : $values;
     }
 
     /** Whether a requirement (equals, not, or one of) holds for a value. */

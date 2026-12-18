@@ -4,7 +4,10 @@ namespace Avocadesign\StatamicTools\Site;
 
 use Avocadesign\StatamicTools\Library\SampleImages;
 use Illuminate\Support\Str;
+use Statamic\Facades\AssetContainer;
+use Statamic\Facades\Collection;
 use Statamic\Facades\Form;
+use Statamic\Facades\Site;
 use Statamic\Fields\Field;
 use Statamic\Fields\Fields;
 
@@ -57,8 +60,9 @@ final class Samples
             'text', 'slug' => self::words($handle, $field->display(), $context, $item),
             'textarea' => self::isSubheading($handle, $field->display()) ? self::SUBHEADING : (self::isHeading($handle, $field->display()) ? self::headingFor($context, $item) : 'Two short sentences of sample text, enough to see how this field wraps and how the spacing around it behaves.'),
             'markdown' => 'Sample **markdown** text with a [link](#).',
-            'bard' => self::bardParagraphs($textVariant),
-            'assets' => self::assets($field),
+            'bard' => self::pinned($field) ?? self::bardParagraphs($textVariant),
+            'assets' => Str::contains(Str::lower($handle), 'icon') ? self::iconFor($field, $item) ?? self::assets($field) : self::assets($field),
+            'entries' => self::entries($field),
             'select', 'button_group', 'radio' => self::defaultOption($field),
             // Every option is ticked, so the preview shows everything the field can add, such as all the contact details.
             'checkboxes' => array_keys(Blocks::options($field)),
@@ -70,7 +74,7 @@ final class Samples
             'link' => '#',
             'color' => '#7c3aed',
             'list' => ['First item', 'Second item'],
-            'video' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+            'video' => Str::contains(Str::lower($handle.' '.(string) $field->display()), 'vimeo') ? 'https://vimeo.com/76979871' : 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
             'code' => ['code' => '<p>Sample embedded HTML</p>', 'mode' => 'htmlmixed'],
             // The table fieldtype stores a list of rows, each holding its cells.
             'table' => [
@@ -179,7 +183,8 @@ final class Samples
         return $rows;
     }
 
-    private static function replicatorItems(Field $field, bool $nested = false): array
+    /** @return array<string, array> a replicator's sets by handle, without their groups */
+    private static function setTypes(Field $field): array
     {
         $types = [];
         foreach ($field->get('sets', []) as $groupHandle => $group) {
@@ -188,6 +193,13 @@ final class Samples
                 $types[$handle] = $set;
             }
         }
+
+        return $types;
+    }
+
+    private static function replicatorItems(Field $field, bool $nested = false): array
+    {
+        $types = self::setTypes($field);
         if (! $types) {
             return [];
         }
@@ -240,6 +252,101 @@ final class Samples
         }
 
         return (int) $field->get('max_items') === 1 ? $handle : [$handle];
+    }
+
+    /**
+     * Published entries from the collections the field names, in each collection's own order: up to three, and never
+     * more than the field takes. A field that names none, such as a button's link, gets nothing.
+     *
+     * @return array<int, string>|string|null
+     */
+    private static function entries(Field $field): array|string|null
+    {
+        $max = (int) $field->get('max_items');
+        $want = $max > 0 ? min(3, $max) : 3;
+        $ids = [];
+        foreach ((array) $field->get('collections', []) as $handle) {
+            if (count($ids) >= $want || ! $collection = Collection::findByHandle($handle)) {
+                continue;
+            }
+            $ids = [...$ids, ...$collection->queryEntries()
+                ->where('site', Site::current()->handle())
+                ->whereStatus('published')
+                ->orderBy($collection->sortField() ?? 'title', $collection->sortDirection() ?? 'asc')
+                ->limit($want - count($ids))
+                ->get()->map->id()->all()];
+        }
+
+        return $max === 1 ? ($ids[0] ?? null) : $ids;
+    }
+
+    /** One of the container's icons: an SVG with "icon" in its path. Numbered, so a row of items gets different ones. */
+    private static function icon(string $container, int $number = 0): ?string
+    {
+        $icons = collect(AssetContainer::find($container)?->files() ?? [])
+            ->filter(fn (string $path) => Str::endsWith(Str::lower($path), '.svg') && Str::contains(Str::lower($path), 'icon'))
+            ->sort()->values();
+
+        return $icons->isEmpty() ? null : $icons[$number % $icons->count()];
+    }
+
+    private static function iconFor(Field $field, ?int $item): array|string|null
+    {
+        $icon = self::icon((string) ($field->get('container') ?: 'images'), (int) $item);
+
+        return $icon === null || (int) $field->get('max_files') === 1 ? $icon : [$icon];
+    }
+
+    /**
+     * The same values with an icon in every assets field that can hold one ("Image / Icon"), for a block whose chosen
+     * option is icon. A photo in an icon's place makes the block look broken.
+     */
+    public static function withIcons(Fields $fields, array $values, int $item = 0): array
+    {
+        foreach ($fields->all() as $handle => $field) {
+            if (! isset($values[$handle])) {
+                continue;
+            }
+            $inner = match ($field->type()) {
+                'replicator' => self::setTypes($field),
+                'grid' => ['' => ['fields' => $field->get('fields', [])]],
+                default => null,
+            };
+            if ($inner !== null && is_array($values[$handle])) {
+                foreach (array_values($values[$handle]) as $i => $row) {
+                    $values[$handle][$i] = self::withIcons(new Fields($inner[$row['type'] ?? '']['fields'] ?? []), $row, $i);
+                }
+            } elseif ($field->type() === 'group' && is_array($values[$handle])) {
+                $values[$handle] = self::withIcons(new Fields($field->get('fields', [])), $values[$handle], $item);
+            } elseif ($field->type() === 'assets' && Str::contains(Str::lower($handle.' '.(string) $field->display()), 'icon')) {
+                $values[$handle] = self::iconFor($field, $item) ?? $values[$handle];
+            }
+        }
+
+        return $values;
+    }
+
+    /** A sentence with Bard Texstyle icon pins in it, for a text field that offers them. Null when it doesn't, or the site has no icons. */
+    private static function pinned(Field $field): ?array
+    {
+        foreach ((array) $field->get('bts_pins', []) as $pin) {
+            foreach ((array) config("statamic.bard_texstyle.pins.{$pin}.fields", []) as $handle => $config) {
+                $container = (string) ($config['container'] ?? 'images');
+                if (($config['type'] ?? null) !== 'assets' || self::icon($container) === null) {
+                    continue;
+                }
+                $content = [];
+                foreach (['One short point ', ', then a second ', ' and a third '] as $i => $text) {
+                    $content[] = ['type' => 'text', 'text' => $text];
+                    $content[] = ['type' => 'btsPin', 'attrs' => ['id' => "sample-pin-{$i}", 'values' => ['type' => $pin, $handle => self::icon($container, $i)]]];
+                }
+                $content[] = ['type' => 'text', 'text' => ', each with its own icon.'];
+
+                return [['type' => 'paragraph', 'content' => $content]];
+            }
+        }
+
+        return null;
     }
 
     private static function holdsBard(Field $field): bool

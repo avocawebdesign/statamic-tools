@@ -575,7 +575,7 @@ Collections hold related items, such as people, projects and testimonials. Each 
 6. **Finish the listing block like any new block:** its guidance written in full and naming the collection it shows, its control panel screenshot, the regenerated catalogue and a passing strict check.
 7. **With URLs, check the entry pages.** An entry must render at its route, and the collection belongs in the sitemap collections of the SEO global unless the plan says otherwise.
 
-`/site/content` gives an entries field no sample entries, so a collection block previews only the entries the site has. Add a few realistic entries before the visual review, or use the client's real ones, and say in the merge commit which entries are samples.
+`/site/content` fills an entries field with up to three of the site's own published entries and makes none up, so a collection block previews only what the site has. Add a few realistic entries before the visual review, or use the client's real ones, and say in the merge commit which entries are samples.
 
 ### What a site tells language models
 

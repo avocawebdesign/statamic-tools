@@ -4,11 +4,18 @@ namespace Avocadesign\StatamicTools\Tests\Unit;
 
 use Avocadesign\StatamicTools\Site\Samples;
 use Avocadesign\StatamicTools\Tests\TestCase;
+use Illuminate\Support\Facades\Storage;
+use Statamic\Facades\AssetContainer;
+use Statamic\Facades\Collection;
+use Statamic\Facades\Entry;
 use Statamic\Fields\Field;
 use Statamic\Fields\Fields;
+use Statamic\Testing\Concerns\PreventsSavingStacheItemsToDisk;
 
 class SamplesTest extends TestCase
 {
+    use PreventsSavingStacheItemsToDisk;
+
     public function test_a_table_sample_is_a_list_of_rows_each_with_cells(): void
     {
         $sample = Samples::forField(new Field('table', ['type' => 'table']));
@@ -86,5 +93,55 @@ class SamplesTest extends TestCase
         ]]);
 
         $this->assertSame(['phone', 'email', 'address'], Samples::forField($field), 'the preview shows everything the field can add');
+    }
+
+    public function test_an_entries_field_samples_published_entries_up_to_its_own_limit(): void
+    {
+        Collection::make('plans')->save();
+        foreach (['a' => true, 'b' => false, 'c' => true, 'd' => true, 'e' => true] as $id => $published) {
+            Entry::make()->collection('plans')->id($id)->slug($id)->published($published)->data(['title' => $id])->save();
+        }
+        $sample = fn (array $config) => Samples::forField(new Field('plans', ['type' => 'entries', ...$config]));
+
+        $this->assertSame(['a', 'c', 'd'], $sample(['collections' => ['plans']]), 'the draft is left out');
+        $this->assertSame(['a', 'c'], $sample(['collections' => ['plans'], 'max_items' => 2]));
+        $this->assertSame('a', $sample(['collections' => ['plans'], 'max_items' => 1]));
+        $this->assertSame([], $sample(['collections' => ['gone']]));
+        $this->assertNull($sample(['max_items' => 1]), 'a link field names no collection');
+    }
+
+    public function test_icon_fields_get_icons_and_an_image_or_icon_field_only_when_asked(): void
+    {
+        $this->iconContainer();
+        $fields = new Fields([['handle' => 'cards', 'field' => ['type' => 'replicator', 'sets' => ['main' => ['sets' => ['card' => ['fields' => [
+            ['handle' => 'icon_image', 'field' => ['type' => 'assets', 'container' => 'images', 'max_files' => 1]],
+            ['handle' => 'card_image', 'field' => ['type' => 'assets', 'container' => 'images', 'max_files' => 1, 'display' => 'Card Image / Icon']],
+        ]]]]]]]]);
+
+        $sample = Samples::forFields($fields);
+        $this->assertSame(['icons/a.svg', 'icons/b.svg', 'icons/a.svg'], array_column($sample['cards'], 'icon_image'));
+        $this->assertNotContains('icons/a.svg', array_column($sample['cards'], 'card_image'));
+        $this->assertSame(['icons/a.svg', 'icons/b.svg', 'icons/a.svg'], array_column(Samples::withIcons($fields, $sample)['cards'], 'card_image'));
+    }
+
+    public function test_a_text_field_that_offers_pins_samples_them_and_one_without_icons_to_show_does_not(): void
+    {
+        config(['statamic.bard_texstyle.pins.icon.fields' => ['src' => ['type' => 'assets', 'container' => 'images']]]);
+        $field = new Field('summary', ['type' => 'bard', 'bts_pins' => ['icon']]);
+        $this->assertSame(Samples::bardParagraphs(), Samples::forField($field));
+
+        $this->iconContainer();
+        $pins = array_values(array_filter(Samples::forField($field)[0]['content'], fn (array $node) => $node['type'] === 'btsPin'));
+        $this->assertCount(3, $pins);
+        $this->assertSame(['type' => 'icon', 'src' => 'icons/a.svg'], $pins[0]['attrs']['values']);
+    }
+
+    private function iconContainer(): void
+    {
+        $disk = Storage::fake('images');
+        foreach (['icons/a.svg', 'icons/b.svg', 'logo.svg'] as $path) {
+            $disk->put($path, '<svg xmlns="http://www.w3.org/2000/svg"/>');
+        }
+        AssetContainer::make('images')->disk('images')->save();
     }
 }

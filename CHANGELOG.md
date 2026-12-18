@@ -2,6 +2,16 @@
 
 Avoca Tools uses semantic versioning. While the version starts with 0, a release that breaks something sites rely on, or needs them to do something when they update, moves the middle number (0.1 to 0.2). Anything else moves the last number (0.1.0 to 0.1.1).
 
+## v0.2.14 (18 December 2026)
+
+### Reference pages
+
+- **`/site/content`: blocks that choose entries show some.** An entries field gets up to three published entries from the collections it names. Before, a block such as tabs or pricing tiers had none, and showed one broken row with the reference page's own title in it.
+- **Icons where icons go.** A field with icon in its handle, or an "Image / Icon" field when Icon is the chosen option, gets an SVG from a folder named icons rather than a photo. A text field that offers Bard Texstyle pins gets a sentence with icons in it.
+- **A block with nothing to show says so**, such as one that lists its page's entries, or an anchor.
+- **A Vimeo field gets a Vimeo video**, not a YouTube one.
+- **To do on update:** nothing.
+
 ## v0.2.13 (18 December 2026)
 
 ### Reference pages
