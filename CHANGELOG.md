@@ -2,6 +2,14 @@
 
 Avoca Tools uses semantic versioning. While the version starts with 0, a release that breaks something sites rely on, or needs them to do something when they update, moves the middle number (0.1 to 0.2). Anything else moves the last number (0.1.0 to 0.1.1).
 
+## v0.2.15 (21 December 2026)
+
+### Recipe
+
+- **Tracking and analytics, a new section.** Before launch, the old site's tracking is listed from its page source and its Tag Manager container, not from memory, and carried over in the SEO global's trackers: one tracker type, or Custom scripts with a script per tag when there is more than one. Each old event trigger is read against the new markup, and the ones that no longer fire go to whoever runs the container. A sent message is counted from the form handler's `success_hook`, because the Form block sends by script and fires no submit event. Plausible click events are a class in the template that renders the link. Both are checked locally with `trackers_local` on, then on the live pages.
+- **Launch lists it.** The launch checklist now includes the old site's tracking carried over and checked.
+- **To do on update:** nothing. A site that launched without its old tracking can carry it over as the section says.
+
 ## v0.2.14 (18 December 2026)
 
 ### Reference pages

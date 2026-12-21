@@ -831,6 +831,18 @@ Before a new site's first sign-off, check that the client's logo has replaced th
 
 `php please avoca:site:check` warns while either one still points at `public/agencies/`, but never fails on it, even with `--strict`, because the agency's logo is expected while a site is being built. The control panel keeps Statamic's own logo, so there is nothing to change there. If the client's logo hasn't arrived yet, say so in the sign-off note rather than letting the site go to the client with the agency's.
 
+## Tracking and analytics
+
+A rebuilt site replaces one that was often measured: Google Analytics, Google Ads conversions, a Meta Pixel, Hotjar. The client and whoever runs their advertising rely on those numbers, and nobody asks after them until a report goes quiet. So the old site's tracking is carried over on purpose, and checked, before launch.
+
+- **List what the old site runs, from its pages, not from memory.** Keep the old site reachable, such as at `old.<domain>`, until this is done. Read the page source of its home page and a page with a form for every tag: Google Tag Manager (`GTM-`), Google tag (`G-`, `AW-`), the Meta Pixel (`fbq('init', ...)`), Hotjar (`hjid`), Microsoft Clarity, LinkedIn Insight, and any other. Tags are often hidden as base64 `data:` scripts by a WordPress optimiser: decode them. A Tag Manager container holds more than the page shows, so read it too, at `https://www.googletagmanager.com/gtm.js?id=GTM-...`: its measurement IDs, and its events with the triggers that fire them.
+- **Ask the developer which to carry over,** with the list, and who runs the Tag Manager container and the client's advertising.
+- **Put them in the SEO global's trackers, never in a template:** Globals → SEO → Trackers, on in production only (`trackers_production`). Peak SEO allows one tracker type. With one tag, choose it, such as Google Tag Manager with its ID. With more than one, such as Tag Manager and a pixel, choose Custom scripts and add each tag as a script of its own, named after the service, so the client can switch one off without the rest. Plausible, Fathom and the others have switches of their own beside them.
+- **Read every event trigger against the new site.** The old container's triggers were written for the old markup: button text, classes, URLs and form submits. List each event, whether it still fires on the new site and why not, and give the list to the developer for whoever runs the container. An event Google Ads counts as a conversion and that no longer fires is the one that matters most.
+- **The Form block sends by script,** so the browser fires no submit event, and anything listening for one, such as Plausible's form submissions or Tag Manager's form submission trigger, never sees a message sent. Count a sent message from the form handler's `success_hook`, which runs only once the message has gone: pass it to `statamic-peak-tools::snippets/form_handler` in the Form block, such as `success_hook="window.plausible && window.plausible('Contact form sent')"`, or a `dataLayer.push` with a custom event name for Tag Manager.
+- **Plausible counts a click as a named event** with a class on the link: `plausible-event-name=Book+a+chat`. Put it in the template that renders the link, such as the button partial, so every button of that kind carries it. A link typed into a text editor can't take a class.
+- **Check it twice.** Locally, switch `trackers_local` on, open the page in a browser, check each tag loads and each event fires (intercept the requests so no test reaches the client's reports), then switch it off again before committing. After the deploy, read the live pages' source for every tag. Ask the developer to confirm the events arrive in each service's own live view, such as GA4's Realtime.
+
 ## Launch
 
 A site launches when it goes live for the client's visitors, after their sign-off. Until then the add-on takes every release, because the recipe is still shaping the site. From launch, a newer recipe shouldn't start changes nobody asked for on a live site.
@@ -848,6 +860,7 @@ A site launches when it goes live for the client's visitors, after their sign-of
    - no `[NEEDS PROOF` or `[CLIENT TO APPROVE` marker left in `content/`, as [Facts and proof](#facts-and-proof) says;
    - every routed collection in the SEO global's sitemap collections, unless the plan says otherwise;
    - the server ready for the full static cache: the strategy, the rewrite rule, the deploy script's two cache lines and the scheduler, as [Static caching](#static-caching) says;
+   - the old site's tracking carried over, its events read against the new site and both checked, as [Tracking and analytics](#tracking-and-analytics) says;
    - the live site deploying `main`: its branch setting, Quick deploy on, and the deploy script's git line as [Hosting](#hosting) gives it, with the server running the last commit on `main`;
    - feedback switched off: `FEEDBACK_ENABLED=false`.
 4. **Commit `composer.json`, `composer.lock` and `resources/site/updates.yaml`** together: `Launch: hold the add-on to 0.1`.
